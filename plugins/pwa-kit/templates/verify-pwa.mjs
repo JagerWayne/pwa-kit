@@ -33,10 +33,20 @@ if (existsSync(join(root, 'icons/apple-touch-icon.png'))) { const d = png('icons
 for (const t of ['rel="manifest"', 'rel="apple-touch-icon"', 'name="theme-color"', 'viewport-fit=cover', 'apple-mobile-web-app-capable']) check('head: ' + t, html.includes(t));
 check('no root-relative URLs (href="/ src="/)', !/(?:href|src)=["']\/(?!\/)/.test(html));
 check('no CDN/unpinned script', !/(?:cdn\.|unpkg\.com|@latest)/.test(html), 'libraries must be vendored');
+const hasShare = /data-pwa-share/.test(html);
+if (hasShare) {
+  check('share: #nk-share dialog markup present', /id="nk-share"/.test(html) && /id="nk-share-link"/.test(html) && /id="nk-share-qr"/.test(html));
+  check('share: js/share.js loaded by the page', /share\.js/.test(html) && existsSync(join(root, 'js/share.js')));
+}
 const files = {};
 try { new Function('self', read('js/boot/files.js'))(files); } catch (e) { check('js/boot/files.js loads', false, e.message); }
 const list = files.APP_FILES || [];
 check('APP_FILES not empty', list.length > 0);
+if (hasShare) {
+  check('share: share.js listed in APP_FILES', list.includes('js/share.js'));
+  const qr = list.find((f) => /^vendor\/qrcode[^/]*\/.*\.js$/.test(f));
+  check('share: QR library vendored and listed (vendor/qrcode-*/...)', !!qr, qr || 'missing');
+}
 const missing = list.filter((f) => !existsSync(join(root, f)));
 check('every APP_FILES entry exists', !missing.length, missing.join(', '));
 const upper = list.filter((f) => f !== f.toLowerCase());
@@ -87,9 +97,27 @@ try {
     const lack = list.filter((f) => !have.has(f));
     check('cache holds every APP_FILES entry', !lack.length, lack.join(', '));
   }
+  if (hasShare) {
+    await page.click('[data-pwa-share]'); await page.waitForTimeout(800);
+    const sh = await page.evaluate(() => {
+      const c = document.getElementById('nk-share-qr'), box = document.getElementById('nk-share');
+      const d = c.width ? c.getContext('2d').getImageData(0, 0, c.width, c.height).data : [];
+      let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 60) dark++;
+      return { shown: getComputedStyle(box).display !== 'none', link: document.getElementById('nk-share-link').value, dark, total: d.length / 4 };
+    });
+    check('share: dialog opens with a link and a drawn QR code', sh.shown && /^https?:\/\//.test(sh.link) && sh.dark > sh.total * 0.1, `link=${sh.link} dark=${sh.dark}/${sh.total}`);
+    check('share: link has no query/hash and is the app root', !/[?#]/.test(sh.link) && sh.link.startsWith(url), sh.link);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    check('share: Escape closes the dialog', await page.evaluate(() => getComputedStyle(document.getElementById('nk-share')).display === 'none'));
+  }
   await ctx.setOffline(true);
   await page.reload();
   await page.waitForTimeout(1500);
+  if (hasShare) {
+    await page.click('[data-pwa-share]'); await page.waitForTimeout(800);
+    check('share: QR still renders offline', await page.evaluate(() => { const c = document.getElementById('nk-share-qr'); return c.style.visibility !== 'hidden' && c.width > 0; }));
+    await page.keyboard.press('Escape');
+  }
   check('offline reload works', (await page.title()).length > 0 && (await page.content()).length > 500);
   check('no page errors offline', !errs.length, errs.slice(-1)[0] || '');
 } catch (e) { check('browser run', false, e.message); }

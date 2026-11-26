@@ -1,4 +1,4 @@
-<!-- 1. Put this CSS in the app's <style>. 2. Put the markup at the end of <body>. Restyle to match the game. -->
+<!-- Contains: in-app confirm, update progress, offline badge, Share Game dialog (see share.js). 1. Put this CSS in the app's <style>. 2. Put the markup at the end of <body>. Restyle to match the game. -->
 <style>
   :root { --hud-green: #00ff88; --hud-cyan: #00e5ff; --hud-amber: #ffaa00; --hud-red: #ff3344; --panel-bg: rgba(4, 14, 10, 0.88); }
   /* minimal card/button styles: delete these if the app already has .modal-card / .tac-btn / .btn-row */
@@ -17,6 +17,21 @@
   #nk-strip .pbar { height: 6px; background: rgba(0, 255, 136, 0.15); border-radius: 3px; overflow: hidden; margin-top: 5px; }
   #nk-strip .pbar i { display: block; height: 100%; width: 0; background: var(--hud-green); transition: width 0.2s linear; }
   #nk-offline { position: fixed; right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); z-index: 99997; display: none; padding: 3px 8px; font-size: 10px; letter-spacing: 0.12em; color: var(--hud-amber); border: 1px solid var(--hud-amber); border-radius: 4px; background: rgba(4, 14, 10, 0.8); pointer-events: none; }
+  .title-menu .share-btn { min-height: 44px; font-size: 14px; }
+  #nk-share { position: fixed; inset: 0; z-index: 100001; display: none; align-items: center; justify-content: center; background: rgba(2, 8, 6, 0.9); padding: 18px; overflow-y: auto; }
+  #nk-share .modal-card { max-width: 420px; text-align: center; max-height: 94dvh; overflow-y: auto; }
+  #nk-share h3 { color: var(--hud-green); letter-spacing: 0.16em; font-size: 16px; margin-bottom: 4px; }
+  #nk-share .share-sub { font-size: 12px; color: #b7e8cf; margin-bottom: 10px; }
+  #nk-share-qr { background: #fff; padding: 0; border-radius: 8px; display: block; margin: 0 auto 6px; max-width: 100%; image-rendering: pixelated; }
+  #nk-share-qr-msg { font-size: 11px; color: var(--hud-amber); min-height: 1.3em; margin-bottom: 8px; }
+  #nk-share-link { width: 100%; padding: 10px; margin-bottom: 12px; background: rgba(0, 255, 136, 0.08); border: 1px solid var(--hud-green); color: #d8ffe9; font: 13px monospace; border-radius: 4px; text-align: center; user-select: text; -webkit-user-select: text; }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #nk-share .modal-card { max-width: 620px; display: grid; grid-template-columns: auto 1fr; gap: 0 22px; text-align: left; align-items: center; }
+    #nk-share h3, #nk-share .share-sub { grid-column: 2; }
+    #nk-share-qr-wrap { grid-row: 1 / span 5; grid-column: 1; }
+    #nk-share .share-body { grid-column: 2; }
+    #nk-share-qr { width: 200px !important; height: 200px !important; }
+  }
 </style>
 
 <!-- In-app confirm dialog, update progress and offline badge -->
@@ -32,3 +47,9 @@
 </div></div>
 <div id="nk-strip"><div id="nk-strip-text"></div><div class="pbar"><i></i></div></div>
 <div id="nk-offline">OFFLINE</div>
+
+<!-- Share Game: link + QR code (js/share.js) -->
+<div id="nk-share" role="dialog" aria-modal="true" aria-labelledby="nk-share-title"><div class="modal-card">
+  <h3 id="nk-share-title">SHARE GAME</h3>
+  <p class="share-sub">Scan the QR code or copy the link</p>
+  <div id="nk-share-qr-wrap"><canvas id="nk-share-qr" width="260" height="260" aria-label="QR code with the game link"></canvas><div id="nk-share-qr-msg"></div></div>

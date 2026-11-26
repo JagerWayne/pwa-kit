@@ -1,6 +1,6 @@
 # pwa-kit
 
-Claude Code marketplace with one plugin, **pwa-kit**: turn static HTML apps and games (GitHub Pages) into installable, offline, self-updating PWAs.
+Claude Code marketplace with one plugin, **pwa-kit**: turn static HTML apps and games (GitHub Pages) into installable, offline, self-updating PWAs, with Share Game (link + QR code), update progress bar, title menu and more.
 
 ```
 /plugin marketplace add jagerwayne/pwa-kit
