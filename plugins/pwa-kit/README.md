@@ -13,7 +13,7 @@ A Claude Code plugin that turns a static HTML app or game (hosted on GitHub Page
 ## Install
 
 ```
-/plugin marketplace add jagerwayne/wpa-kit
+/plugin marketplace add jagerwayne/pwa-kit
 /plugin install pwa-kit@jagerwayne-tools
 ```
 
