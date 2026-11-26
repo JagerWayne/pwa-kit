@@ -1,6 +1,11 @@
 {
   "name": "jagerwayne-tools",
-  "owner": { "name": "JagerWayne" },
+  "owner": {
+    "name": "JagerWayne"
+  },
+  "metadata": {
+    "description": "Claude Code plugins by JagerWayne: pwa-kit turns static HTML apps and games into installable, offline, self-updating PWAs."
+  },
   "plugins": [
     {
       "name": "pwa-kit",
