@@ -1,0 +1,4 @@
+/* @file css/components.css
+ * Owns: reusable UI pieces - buttons, menus, dialogs, cards, HUD, toasts, state classes (.is-hidden, .is-active),
+ * @keyframes used by them.
+ * If this file passes ~130 lines, split per component (css/components/menu.css ...) and link each in index.html. */

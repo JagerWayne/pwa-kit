@@ -1,0 +1,4 @@
+/* @file css/layout.css
+ * Owns: page structure - app shell, screens, grid/flex regions, canvas sizing, safe-area padding, @media breakpoints
+ * that move regions around.
+ * Does not own: tokens/resets (base.css), buttons, dialogs, HUD widgets (components.css). */

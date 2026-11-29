@@ -1,0 +1,8 @@
+/* @file css/base.css
+ * Owns: custom properties (:root tokens), resets, element defaults (html, body, a, button, input), typography, @font-face.
+ * Does not own: page regions (layout.css) or named UI pieces (components.css).
+ * Rule: keep the original order of rules; moving a rule to an earlier file must not change which rule wins. */
+
+:root {
+  /* __TOKENS__: colours, spacing, fonts copied from the original */
+}
