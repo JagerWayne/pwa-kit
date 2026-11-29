@@ -7,6 +7,7 @@ A Claude Code plugin that turns a static HTML app or game (hosted on GitHub Page
 | Command | What it does |
 | --- | --- |
 | `/pwa-kit:pwa [name] [--landscape\|--portrait\|--any] [--audit] [--no-title] [--no-share] [--silent-updates]` | Full conversion: manifest, proper icon, service worker, byte-based update progress bar, Check for updates, version display, title menu (New / Continue / Options / Share Game / Exit), Share Game dialog (link, copy, native share sheet, QR code), Delete save, forced landscape, install button, latest vendored libraries, docs, verification. Audits and fixes existing PWA pieces instead of duplicating them. |
+| `/pwa-kit:split [index.html] [--mechanical-only] [--classic] [--out dir]` | Decompose a monolithic `index.html` into a GitHub Pages-ready app: HTML shell, `css/` (base/layout/components) and ES modules (`main`, `state`, `dom`, `events`, `utils` + domain modules). Two passes: a mechanical extraction that cannot change behaviour, then a module split, each checked by a headless-browser diff against the original. Run it before `/pwa-kit:pwa` on single-file apps. |
 | `/pwa-kit:pwa-check` | Read-only audit plus the headless-browser verifier. |
 | `/pwa-kit:pwa-release` | Release flow: file list, library check, version bump, file sizes, verify, commit. |
 
@@ -19,11 +20,20 @@ A Claude Code plugin that turns a static HTML app or game (hosted on GitHub Page
 
 (or `claude --plugin-dir ./plugins/pwa-kit` to try it locally).
 
+## Typical flow
+
+1. `/pwa-kit:split` - break the monolith into files (optional, for single-file apps).
+2. `/pwa-kit:pwa` - make it an installable offline PWA.
+3. `/pwa-kit:pwa-release` - every later release.
+
 ## templates/
 
-Code the commands copy and adapt: `sw.js`, `pwa-client.js`, `pwa-ui.html`, `share.js`, `manifest.webmanifest`, `version.js`, `files.js`, `make-sizes.mjs`, `check-deps.mjs`, and `verify-pwa.mjs` (static checks, sub-folder serving, service worker, cache contents, offline reload and the Share Game dialog in headless Chromium; needs Playwright).
+Full index with every placeholder: [templates/README.md](templates/README.md). `split/` holds `split-monolith.mjs` (inline CSS/JS to files + `SPLIT-REPORT.md` inventory), `verify-split.mjs` (before/after diff: errors, 404s, title, text, computed styles, storage keys, screenshot) and `skeleton/` (placeholder files with `@file` ownership headers and `ARCHITECTURE.md`, so AI agents know where each piece of code belongs).
+
+PWA code the commands copy and adapt: `sw.js`, `pwa-client.js`, `pwa-ui.html`, `share.js`, `manifest.webmanifest`, `version.js`, `files.js`, `make-sizes.mjs`, `check-deps.mjs`, and `verify-pwa.mjs` (static checks, sub-folder serving, service worker, cache contents, offline reload and the Share Game dialog in headless Chromium; needs Playwright).
 
 ## Changelog
 
+- **1.2.0:** `/pwa-kit:split` monolith decomposition with `split-monolith.mjs`, `verify-split.mjs` and a placeholder skeleton; `/pwa-kit:pwa` offers the split for single-file apps; `CLAUDE.md`/`AGENTS.md` and a templates index for AI agents.
 - **1.1.0:** Share Game (link, copy, native share sheet, QR code) with `share.js`, vendored `qrcode-generator`, verifier checks; service-worker template no longer lets a late throttled progress update overwrite the final one.
 - **1.0.0:** first release.

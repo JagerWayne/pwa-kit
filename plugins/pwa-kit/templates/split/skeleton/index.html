@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- @file index.html - semantic shell only (target: <= 100 lines). No inline <style>, no inline <script>, no on*= attributes.
+     All paths relative (GitHub Pages serves from /<repo>/). Replace every __PLACEHOLDER__. -->
+<html lang="__LANG__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>__APP_NAME__</title>
+  <meta name="description" content="__DESCRIPTION__">
+  <!-- Order matters: base -> layout -> components (later files override earlier ones, same as the original cascade). -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <!-- One entry point. Modules are deferred: the DOM below exists when main.js runs. -->
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <!-- __MARKUP__: the original <body> content, unchanged except: inline handlers removed (now in js/events.js),
+       inline style="" kept only when JavaScript writes it at runtime. Keep every id/class the CSS or JS uses. -->
+  <main id="app">
+  </main>
+</body>
+</html>

@@ -10,7 +10,7 @@
     {
       "name": "pwa-kit",
       "source": "./plugins/pwa-kit",
-      "description": "Make static HTML apps and games installable, offline, self-updating PWAs on GitHub Pages (update progress bar, version display, title menu, delete save, landscape lock, bundled verifier)."
+      "description": "Make static HTML apps and games installable, offline, self-updating PWAs on GitHub Pages (update progress bar, version display, title menu, delete save, landscape lock, bundled verifier)., monolith splitter)"
     }
   ]
 }

@@ -12,7 +12,7 @@ Flags: `--audit` = report only, change nothing. `--no-title` = skip the title me
 The app is static files on GitHub Pages: HTTPS, **sub-folder hosting** (`user.github.io/repo/`), so every path is **relative**, file names are lowercase, and keep an empty `.nojekyll`. No build step for the app.
 
 ## 0. Discover first, then print a short plan (and ask nothing unless truly blocked)
-1. **Project type:** single `index.html`, multi-file, or bundler output (Vite/webpack: serve from the built folder with a relative `base: './'`; apply this to the build output, not the source).
+1. **Project type:** single `index.html` (if it is large, > ~400 lines of inline CSS/JS, recommend running `/pwa-kit:split` first and say why; continue only if the user prefers), multi-file, or bundler output (Vite/webpack: serve from the built folder with a relative `base: './'`; apply this to the build output, not the source).
 2. **Existing PWA pieces** (manifest, `sw.js`, version file, update button, title menu): **audit and fix them, never duplicate**; keep what already works and say what you kept.
 3. **Name, colours, description:** from `<title>`, CSS, README. **Orientation:** read how the game really plays (canvas sizing, HUD, touch controls, existing "rotate your device" code). If it cannot play in portrait, it is landscape-only.
 4. **Persisted data:** grep `localStorage`, `sessionStorage`, `indexedDB`, `document.cookie`; list each key and what it holds. If nothing is stored there is no save, so skip Delete save/Continue and say so.
