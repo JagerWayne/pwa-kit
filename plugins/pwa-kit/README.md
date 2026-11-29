@@ -11,6 +11,10 @@ A Claude Code plugin that turns a static HTML app or game (hosted on GitHub Page
 | `/pwa-kit:pwa-check` | Read-only audit plus the headless-browser verifier. |
 | `/pwa-kit:pwa-release` | Release flow: file list, library check, version bump, file sizes, verify, commit. |
 
+## Skills (also for claude.ai)
+
+`skills/pwa-kit-split` and `skills/pwa-kit-pwa` load automatically in Claude Code when a request matches. They are built into self-contained zips for claude.ai / Cowork with `node tools/build-skills.mjs` (output in `dist/`). Upload steps are in the [top-level README](../../README.md#use-it-in-the-online-claude-claudeai--cowork).
+
 ## Install
 
 ```
@@ -34,6 +38,7 @@ PWA code the commands copy and adapt: `sw.js`, `pwa-client.js`, `pwa-ui.html`, `
 
 ## Changelog
 
+- **1.3.0:** skills `pwa-kit-split` and `pwa-kit-pwa` for the online Claude (claude.ai / Cowork) and Claude Code, built into self-contained zips in `dist/` by `tools/build-skills.mjs`.
 - **1.2.1:** splitter rewrites relative CSS `url()`/`@import` and module `import` paths for the new `css/`/`js/` folders (they 404'd before) and reports inline `style=""`; `verify-split.mjs` runs on a paused fake clock, catches small visual changes (absolute pixel threshold) and writes `diff-N.png`, and replays an `--actions` file on both versions; new `check-placeholders.mjs`; tests and CI.
 - **1.2.0:** `/pwa-kit:split` monolith decomposition with `split-monolith.mjs`, `verify-split.mjs` and a placeholder skeleton; `/pwa-kit:pwa` offers the split for single-file apps; `CLAUDE.md`/`AGENTS.md` and a templates index for AI agents.
 - **1.1.0:** Share Game (link, copy, native share sheet, QR code) with `share.js`, vendored `qrcode-generator`, verifier checks; service-worker template no longer lets a late throttled progress update overwrite the final one.
