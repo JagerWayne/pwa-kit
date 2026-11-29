@@ -28,7 +28,16 @@ const dedent = (s) => {
 };
 
 const files = [];          // { path, content, kind }
-const report = { styles: [], scripts: [], keptInline: [] };
+const report = { styles: [], scripts: [], keptInline: [], rewrites: [] };
+
+// Extracted files live one folder deeper (css/, js/), so relative URLs that resolved from the page must gain '../'.
+const isRel = (u) => u && !/^([a-z][a-z0-9+.-]*:|\/|#|\$\{)/i.test(u.trim());
+const up = (u, file) => { const n = '../' + u.replace(/^\.\//, ''); report.rewrites.push(`${file}: ${u} -> ${n}`); return n; };
+const fixCss = (code, file) => code
+  .replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (m, q, u) => isRel(u) ? `url(${q}${up(u, file)}${q})` : m)
+  .replace(/@import\s+(['"])([^'"]+)\1/gi, (m, q, u) => isRel(u) ? `@import ${q}${up(u, file)}${q}` : m);
+const fixModule = (code, file) => code   // only ./ and ../ specifiers: bare names go through the importmap
+  .replace(/(\bimport\s*\(\s*|\bfrom\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"]+)\2/g, (m, k, q, u) => `${k}${q}${up(u, file)}${q}`);
 let css = 0, js = 0, mod = 0;
 
 // Blocks inside HTML comments must not be touched: mask comments first.
@@ -38,7 +47,7 @@ let html = src.replace(/<!--[\s\S]*?-->/g, (m) => { masks.push(m); return `\u000
 html = html.replace(/<style\b([^>]*)>([\s\S]*?)<\/style\s*>/gi, (all, attrs, body) => {
   if (!body.trim()) return all;
   const name = css === 0 ? 'css/styles.css' : `css/styles-${css + 1}.css`; css++;
-  files.push({ path: name, content: dedent(body), kind: 'css' });
+  files.push({ path: name, content: fixCss(dedent(body), name), kind: 'css' });
   report.styles.push({ name, lines: lines(dedent(body)) - 1 });
   const media = attr('<x' + attrs, 'media');
   return `<link rel="stylesheet" href="${name}"${media ? ` media="${media}"` : ''}>`;
@@ -52,7 +61,7 @@ html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (all, attrs, b
   const isClassic = !type || /^(text|application)\/(javascript|ecmascript)$/.test(type);
   if (!isModule && !isClassic) { report.keptInline.push(type); return all; } // importmap, JSON-LD, shaders, templates
   const name = isModule ? `js/module-${++mod}.js` : `js/script-${++js}.js`;
-  files.push({ path: name, content: dedent(body), kind: 'js' });
+  files.push({ path: name, content: isModule ? fixModule(dedent(body), name) : dedent(body), kind: 'js' });
   report.scripts.push({ name, lines: lines(dedent(body)) - 1, module: isModule, async: hasAttr(tag, 'async'), defer: hasAttr(tag, 'defer') });
   const keep = attrs.replace(/\s(type|async|defer)(\s*=\s*("[^"]*"|'[^']*'|[^\s>]+))?/gi, '');
   return `<script${keep}${isModule ? ' type="module"' : ''} src="${name}"></script>`;
@@ -72,6 +81,7 @@ const ids = uniq([...html.matchAll(/\sid\s*=\s*["']([^"']+)["']/g)].map((m) => m
 const getById = uniq([...allJs.matchAll(/getElementById\(\s*['"`]([^'"`]+)/g)].map((m) => m[1]));
 const external = uniq([...src.matchAll(/(?:src|href)\s*=\s*["'](https?:\/\/[^"']+)/g), ...allJs.matchAll(/from\s+['"](https?:\/\/[^'"]+)/g)].map((m) => m[1]));
 const rootRel = uniq([...src.matchAll(/(?:src|href)\s*=\s*["'](\/(?!\/)[^"']*)/g)].map((m) => m[1]));
+const styleAttrs = [...html.matchAll(/\sstyle\s*=\s*["']([^"']*)["']/gi)].map((m) => m[1].trim()).filter(Boolean);
 const listeners = (allJs.match(/addEventListener\(/g) || []).length;
 const timers = (allJs.match(/\b(setInterval|requestAnimationFrame)\(/g) || []).length;
 
@@ -130,6 +140,16 @@ ${idb ? '- IndexedDB is used\n' : ''}${cookies ? '- document.cookie is used\n' :
 - ids looked up but missing from HTML: ${getById.filter((i) => !ids.includes(i)).map((x) => '`' + x + '`').join(', ') || '_none_'} (may be created at runtime)
 - ${listeners} \`addEventListener\` calls, ${timers} \`setInterval\`/\`requestAnimationFrame\` calls
 
+## Path rewrites (code moved one folder down)
+${li(report.rewrites, '_none needed_')}
+
+URLs used from classic JS (\`fetch('x.json')\`, \`img.src = 'a.png'\`, \`new Worker('w.js')\`) resolve against the page, not the
+script, so they were left as they are and still work.
+
+## Inline style="" attributes (${styleAttrs.length})
+Static ones can become CSS classes in the semantic pass; keep the ones JavaScript writes at runtime.
+${li(uniq(styleAttrs).slice(0, 15).map((x) => x.slice(0, 80)))}${uniq(styleAttrs).length > 15 ? '\n- ...' : ''}
+
 ## GitHub Pages hazards
 **Root-relative URLs** (break under \`user.github.io/repo/\`, make them relative): ${rootRel.length ? rootRel.map((x) => '`' + x + '`').join(', ') : '_none_'}
 
@@ -140,5 +160,6 @@ writeFileSync(join(out, 'SPLIT-REPORT.md'), md);
 
 console.log(`index.html: ${lines(src)} -> ${lines(html)} lines`);
 for (const f of files) console.log(`  + ${f.path} (${lines(f.content) - 1} lines)`);
+if (report.rewrites.length) console.log(`  ~ ${report.rewrites.length} relative path(s) rewritten for the new folder`);
 console.log(`  + SPLIT-REPORT.md  (${handlers.length} inline handlers, ${topLevel.length} top-level names, ${storage.length} storage keys)`);
 if (rootRel.length) console.log(`  ! ${rootRel.length} root-relative URL(s): see SPLIT-REPORT.md`);

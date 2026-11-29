@@ -28,12 +28,13 @@ A Claude Code plugin that turns a static HTML app or game (hosted on GitHub Page
 
 ## templates/
 
-Full index with every placeholder: [templates/README.md](templates/README.md). `split/` holds `split-monolith.mjs` (inline CSS/JS to files + `SPLIT-REPORT.md` inventory), `verify-split.mjs` (before/after diff: errors, 404s, title, text, computed styles, storage keys, screenshot) and `skeleton/` (placeholder files with `@file` ownership headers and `ARCHITECTURE.md`, so AI agents know where each piece of code belongs).
+Full index with every placeholder: [templates/README.md](templates/README.md). `split/` holds `split-monolith.mjs` (inline CSS/JS to files + `SPLIT-REPORT.md` inventory), `verify-split.mjs` (before/after diff after load and after each `--actions` step: errors, 404s, title, text, computed styles, storage keys, screenshot with `diff-N.png`), `check-placeholders.mjs` and `skeleton/` (placeholder files with `@file` ownership headers and `ARCHITECTURE.md`, so AI agents know where each piece of code belongs).
 
 PWA code the commands copy and adapt: `sw.js`, `pwa-client.js`, `pwa-ui.html`, `share.js`, `manifest.webmanifest`, `version.js`, `files.js`, `make-sizes.mjs`, `check-deps.mjs`, and `verify-pwa.mjs` (static checks, sub-folder serving, service worker, cache contents, offline reload and the Share Game dialog in headless Chromium; needs Playwright).
 
 ## Changelog
 
+- **1.2.1:** splitter rewrites relative CSS `url()`/`@import` and module `import` paths for the new `css/`/`js/` folders (they 404'd before) and reports inline `style=""`; `verify-split.mjs` runs on a paused fake clock, catches small visual changes (absolute pixel threshold) and writes `diff-N.png`, and replays an `--actions` file on both versions; new `check-placeholders.mjs`; tests and CI.
 - **1.2.0:** `/pwa-kit:split` monolith decomposition with `split-monolith.mjs`, `verify-split.mjs` and a placeholder skeleton; `/pwa-kit:pwa` offers the split for single-file apps; `CLAUDE.md`/`AGENTS.md` and a templates index for AI agents.
 - **1.1.0:** Share Game (link, copy, native share sheet, QR code) with `share.js`, vendored `qrcode-generator`, verifier checks; service-worker template no longer lets a late throttled progress update overwrite the final one.
 - **1.0.0:** first release.

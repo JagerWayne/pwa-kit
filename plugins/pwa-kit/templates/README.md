@@ -20,7 +20,8 @@ Files the commands copy into a project and adapt. Replace every `__PLACEHOLDER__
 | File | Use |
 |---|---|
 | `split-monolith.mjs` | `node split-monolith.mjs index.html [--out dir] [--force]`: inline CSS/JS -> files, writes `SPLIT-REPORT.md` |
-| `verify-split.mjs` | `node verify-split.mjs before.html after-dir [--sub app] [--size WxH] [--wait ms]`: behaviour diff |
+| `verify-split.mjs` | `node verify-split.mjs before.html after-dir [--sub app] [--size WxH] [--wait ms] [--actions steps.json] [--px 40] [--out dir]`: behaviour diff |
+| `check-placeholders.mjs` | `node check-placeholders.mjs [dir]`: exit 1 if any `__PLACEHOLDER__` is left |
 | `skeleton/` | placeholder project: `index.html`, `css/{base,layout,components}.css`, `js/{main,state,dom,events,utils}.js`, `ARCHITECTURE.md`, `.nojekyll` |
 
 Skeleton placeholders: `__APP_NAME__`, `__LANG__`, `__DESCRIPTION__`, `__MARKUP__`, `__TOKENS__`, `__PREFIX__`,

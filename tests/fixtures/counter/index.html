@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Counter</title>
+<style>
+  body { background: #123; color: #fff; font: 20px sans-serif; }
+  h1 { color: rgb(255, 255, 255); }
+  #btn { padding: 12px; }
+</style>
+</head><body>
+<h1 id="n">0</h1>
+<button id="btn" onclick="add(1)">+1</button>
+<p id="clock"></p>
+<script>
+  var n = +(localStorage.getItem('fx-counter') || 0);
+  function add(k) { n += k; localStorage.setItem('fx-counter', n); draw(); }
+  function draw() { document.getElementById('n').textContent = n; }
+  setInterval(function () { document.getElementById('clock').textContent = new Date().toISOString(); }, 500);
+  draw();
+</script>
+</body></html>

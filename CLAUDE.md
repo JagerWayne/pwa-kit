@@ -9,7 +9,9 @@ This repo is a **Claude Code plugin marketplace** (`jagerwayne-tools`) with one 
 | `plugins/pwa-kit/.claude-plugin/plugin.json` | plugin manifest - bump `version` on every release |
 | `plugins/pwa-kit/commands/*.md` | slash commands: `pwa`, `pwa-check`, `pwa-release`, `split` (frontmatter `description` + `argument-hint`, body is the prompt) |
 | `plugins/pwa-kit/templates/` | PWA templates (`sw.js`, `pwa-client.js`, ...) - see `templates/README.md` |
-| `plugins/pwa-kit/templates/split/` | monolith splitter: `split-monolith.mjs`, `verify-split.mjs`, `skeleton/` placeholder files |
+| `plugins/pwa-kit/templates/split/` | monolith splitter: `split-monolith.mjs`, `verify-split.mjs`, `check-placeholders.mjs`, `skeleton/` placeholder files |
+| `tests/` | `run.mjs` + `fixtures/` (each fixture is a monolith; an optional `actions.json` is replayed) |
+| `.github/workflows/test.yml` | CI: syntax check, manifest/changelog versions, `tests/run.mjs` |
 
 ## Conventions
 - Templates use `__UPPER_SNAKE__` placeholders; every one is listed in `templates/README.md`. Add new ones there.
@@ -19,7 +21,13 @@ This repo is a **Claude Code plugin marketplace** (`jagerwayne-tools`) with one 
 - Generated apps target GitHub Pages: relative paths, lowercase names, `.nojekyll`.
 
 ## Testing changes
+- `node tests/run.mjs` (needs Playwright). Add a fixture under `tests/fixtures/<name>/index.html` for each splitter bug you fix.
 - `node --check <file>` for every changed `.mjs`/`.js`.
-- Splitter: make a small monolith in a scratch dir, run `split-monolith.mjs` then `verify-split.mjs index.monolith.html . --sub x`; all rows must PASS.
 - PWA: `node templates/verify-pwa.mjs <app-dir> --sub x` on a sample app.
-- Update the changelog in `plugins/pwa-kit/README.md` and `version` in `plugin.json`.
+- `CLAUDE.md` and `AGENTS.md` (for non-Claude agents) must stay identical below the first line; the tests check it.
+
+## Releasing
+1. Bump `version` in `plugins/pwa-kit/.claude-plugin/plugin.json`.
+2. Add a `**x.y.z:**` changelog entry in `plugins/pwa-kit/README.md` (CI checks it exists).
+3. `node tests/run.mjs`, open a PR, merge.
+4. Tag the merge commit `vx.y.z` and create a GitHub release with the changelog entry.

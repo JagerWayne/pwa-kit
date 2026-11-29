@@ -9,7 +9,8 @@ Refactor a single monolithic HTML file into a clean multi-file static app, actin
 
 **Templates:** `${CLAUDE_PLUGIN_ROOT}/templates/split` (if not expanded, Glob `**/pwa-kit/templates/split/split-monolith.mjs`):
 - `split-monolith.mjs` - mechanical pass + `SPLIT-REPORT.md` inventory.
-- `verify-split.mjs` - compares the monolith and the split in headless Chromium.
+- `verify-split.mjs` - compares the monolith and the split in headless Chromium (deterministic clock, pixel diff with `diff-N.png`, optional `--actions` replay).
+- `check-placeholders.mjs` - fails if any `__PLACEHOLDER__` is left.
 - `skeleton/` - placeholder files with `@file` headers stating what each file owns and must not do. Copy them, fill the `__PLACEHOLDER__`s, keep the headers.
 
 Flags: `--mechanical-only` = stop after step 2. `--classic` = keep classic scripts (no module conversion; for code that leans on globals everywhere, or when the user wants the smallest change). `--out dir` = write the split somewhere else and leave the original untouched.
@@ -43,13 +44,14 @@ Dependency direction: `main -> events -> state, dom, utils`; `dom -> utils`; `st
 Name the domains you see (e.g. "board state", "rendering", "input", "audio", "save/load", "menus") and which module each goes to. Flag risks: inline `on*=` handlers, globals shared between scripts, `document.write`, `this` at top level, code that runs before later markup exists, `eval`/`new Function` that reads globals, external CDN libraries, root-relative URLs.
 
 ## 2. Mechanical pass (no behaviour change, verified)
-1. `node <split>/split-monolith.mjs index.html` (add `--out <dir>` if requested). It moves inline `<style>` to `css/` and inline `<script>` to `js/` in the original order, keeps classic scripts classic, writes `index.monolith.html` as the reference and `SPLIT-REPORT.md` (inline handlers, top-level names, globals, storage keys, DOM ids, external and root-relative URLs).
-2. Verify: `node <split>/verify-split.mjs index.monolith.html . --sub <repo>`. Must pass before going on. Commit this step ("split: extract inline CSS/JS") so step 3 has a working fallback.
-3. With `--mechanical-only`, stop here and report.
+1. `node <split>/split-monolith.mjs index.html` (add `--out <dir>` if requested). It moves inline `<style>` to `css/` and inline `<script>` to `js/` in the original order, keeps classic scripts classic, rewrites relative `url()`/`@import` and module `import` paths with `../` for the new folder (listed under "Path rewrites"), writes `index.monolith.html` as the reference and `SPLIT-REPORT.md` (inline handlers, top-level names, globals, storage keys, DOM ids, external and root-relative URLs).
+2. Write `actions.json` (a JSON array of steps: `"click #start"`, `"press ArrowUp"`, `"fill #name Bob"`, `"wait 500"`, `"reload"`) that drives the app's main interactions: one step per inline handler in SPLIT-REPORT.md, the main keys, a save then `reload`. Keep it out of the deployed files (or delete it at the end).
+3. Verify: `node <split>/verify-split.mjs index.monolith.html . --sub <repo> --actions actions.json`. On a screenshot FAIL, look at `verify-split-out/diff-N.png` (changed pixels in red). Must pass before going on. Commit this step ("split: extract inline CSS/JS") so step 3 has a working fallback.
+4. With `--mechanical-only`, stop here and report.
 
 ## 3. Semantic pass (into modules)
-Copy `skeleton/` files that don't exist yet. Then move code, in this order, re-running the verifier after each module:
-1. **CSS:** split `css/styles.css` into base/layout/components when > 130 lines. **Keep source order**: the cascade must resolve identically (link the files in that order; a rule may only move to an earlier file if nothing later depends on overriding it). Keep `@import`/`@font-face` at the top of the first file and fix their relative URLs (`url(fonts/x.woff2)` becomes `url(../fonts/x.woff2)` from `css/`).
+Copy `skeleton/` files that don't exist yet. Then move code, in this order, re-running the verifier (with `--actions`) after each module:
+1. **CSS:** split `css/styles.css` into base/layout/components when > 130 lines. **Keep source order**: the cascade must resolve identically (link the files in that order; a rule may only move to an earlier file if nothing later depends on overriding it). Keep `@import`/`@font-face` at the top of the first file; relative URLs are already `../`-prefixed by the mechanical pass, keep them that way when moving rules between files in `css/` (one level deeper, e.g. `css/components/`, needs `../../`). Static inline `style=""` attributes listed in the report may become classes.
 2. **utils.js:** pure functions (no DOM, no shared state).
 3. **state.js:** constants, the state object, every storage read/write (prefixed keys listed once in `SAVE_KEYS`; never `localStorage.clear()`, other apps share the `github.io` origin). All storage calls in `try/catch`.
 4. **dom.js:** every `getElementById`/`querySelector` done once into `els`; render/update functions.
@@ -68,8 +70,8 @@ Rules while moving:
 
 ## 4. Finish
 1. `index.html` is a shell: no inline `<style>`, `<script>` with code, or `on*=` attributes (importmaps/JSON-LD may stay inline). ≲ 100 lines where the markup allows; if the markup itself is long, say so rather than hiding it in JS strings.
-2. Fill in `ARCHITECTURE.md` (file map, data flow, storage keys). Keep `SPLIT-REPORT.md` only if the user wants it; delete `index.monolith.html` once the final verification passes and the user agrees (git history keeps it).
+2. Run `node <split>/check-placeholders.mjs .`: it must print "No placeholders left". Fill in `ARCHITECTURE.md` (file map, data flow, storage keys). Keep `SPLIT-REPORT.md` only if the user wants it; delete `index.monolith.html` once the final verification passes and the user agrees (git history keeps it).
 3. If the project is a pwa-kit PWA (`sw.js`, `js/boot/files.js` exist): add every new file to `APP_FILES`, remove deleted ones, run `node tools/make-sizes.mjs`, bump `APP_VERSION` (new file set = new release), run `/pwa-kit:pwa-check`.
-4. Final verification: `verify-split.mjs` (all PASS; the "globals" row is informational), then exercise the real interactions with Playwright on both versions (main buttons, keyboard input, a save + reload) and compare. Check at a phone size too (390x844 or 844x390 for landscape games).
+4. Final verification: `verify-split.mjs --actions actions.json` (all PASS; the "globals" row is informational). Animations and canvas games are compared on a paused fake clock; if something time-based still differs, explain it rather than raising `--px`. Check at a phone size too (390x844 or 844x390 for landscape games).
 
 Report: the file tree with line counts, which domain went where, every behaviour-relevant change (removed globals, inline handlers converted, timing differences), each check as pass / fail / not testable, bugs noticed but not fixed, and next steps (`/pwa-kit:pwa` to make it an installable offline PWA).

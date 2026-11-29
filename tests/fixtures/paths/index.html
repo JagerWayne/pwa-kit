@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Paths</title>
+<style>
+  @import "extra.css";
+  body { margin: 0; font: 16px sans-serif; }
+  #box { width: 120px; height: 120px; background: url(img/bg.png) repeat; }
+  #abs { background: url("data:image/gif;base64,R0lGODlhAQABAAAAACw=") }
+</style>
+<!-- <script>document.title = 'commented out'</script> -->
+<script type="importmap">{"imports":{}}</script>
+</head><body>
+<div id="box"></div><p id="imported">imported css</p><p id="out"></p>
+<p style="color: blue">inline style</p>
+<script>var s = '</scr' + 'ipt>'; window.CLASSIC = 1;</script>
+<script type="module">
+  import { greet } from './lib/greet.js';
+  const { greet: g2 } = await import('./lib/greet.js');
+  document.getElementById('out').textContent = greet('module') + ' / ' + g2('dynamic');
+</script>
+</body></html>
