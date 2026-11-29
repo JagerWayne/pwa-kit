@@ -38,7 +38,10 @@ function serve(dir, indexFile) {
   });
 }
 let chromium;
-try { chromium = createRequire(process.cwd() + '/')('playwright').chromium; } catch { chromium = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright').chromium; }
+for (const from of [process.cwd() + '/', import.meta.url, () => execSync('npm root -g').toString().trim() + '/']) {   // cwd, next to this script, global
+  try { chromium = createRequire(typeof from === 'function' ? from() : from)('playwright').chromium; break; } catch { /* try the next place */ }
+}
+if (!chromium) { console.error('Playwright not found: npm i playwright (locally or -g)'); process.exit(2); }
 
 const FREEZE_CSS = '*,*::before,*::after{animation-play-state:paused!important;transition:none!important;caret-color:transparent!important}';
 async function capture(page) {

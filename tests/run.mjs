@@ -20,7 +20,7 @@ for (const fx of readdirSync(join(here, 'fixtures'))) {
   test(`${fx}: no inline code left`, !/<style[\s>]/.test(html) && !/<script(?![^>]*\b(src|importmap)\b)[^>]*>\s*\S/.test(html.replace(/<!--[\s\S]*?-->/g, '')));
   const acts = existsSync(join(dir, 'actions.json')) ? ['--actions', 'actions.json'] : [];
   const v = node([join(split, 'verify-split.mjs'), 'index.monolith.html', '.', '--sub', fx, ...acts], dir);
-  test(`${fx}: verify-split passes${acts.length ? ' with actions' : ''}`, v.status === 0, v.stdout);
+  test(`${fx}: verify-split passes${acts.length ? ' with actions' : ''}`, v.status === 0, v.stdout + v.stderr);
 
   if (fx === 'paths') {
     const css = readFileSync(join(dir, 'css/styles.css'), 'utf8'), js = readFileSync(join(dir, 'js/module-1.js'), 'utf8');
@@ -31,7 +31,7 @@ for (const fx of readdirSync(join(here, 'fixtures'))) {
   if (fx === 'counter') {   // the verifier must catch a small visual regression
     writeFileSync(join(dir, 'css/styles.css'), readFileSync(join(dir, 'css/styles.css'), 'utf8').replace('rgb(255, 255, 255)', 'rgb(255, 80, 80)'));
     const bad = node([join(split, 'verify-split.mjs'), 'index.monolith.html', '.', '--sub', fx, '--out', 'out'], dir);
-    test('counter: recoloured heading is caught', bad.status === 1 && /FAIL\s+screenshot/.test(bad.stdout), bad.stdout);
+    test('counter: recoloured heading is caught', bad.status === 1 && /FAIL\s+screenshot/.test(bad.stdout), bad.stdout + bad.stderr);
     test('counter: diff.png written', existsSync(join(dir, 'out/diff-0.png')));
   }
 }
