@@ -25,3 +25,7 @@ jobs:
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: Tests
         run: node tests/run.mjs
+      - name: Skill zips build and contain SKILL.md
+        run: |
+          node tools/build-skills.mjs
+          for z in dist/*.zip; do n=$(basename $z .zip); unzip -l $z | grep -q " $n/SKILL.md" || { echo "$z missing SKILL.md"; exit 1; }; done
