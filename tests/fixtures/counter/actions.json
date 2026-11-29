@@ -1,0 +1,1 @@
+["click #btn", "click #btn", "press Tab", "wait 1000", "reload", "click #btn"]

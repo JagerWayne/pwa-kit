@@ -1,6 +1,6 @@
 {
   "name": "pwa-kit",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Turn static HTML apps and games (GitHub Pages) into installable, offline, self-updating PWAs: manifest, icons, service worker, byte-based update progress bar, Check for updates, version display, title menu, Share Game (link + QR code), delete save, landscape lock, vendored libraries and a bundled verifier; plus /pwa-kit:split to decompose a monolithic index.html into an HTML shell, CSS and ES modules with a headless-browser behaviour diff.",
   "author": {
     "name": "JagerWayne"
